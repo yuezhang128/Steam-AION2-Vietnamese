@@ -1,6 +1,6 @@
-Gói ngôn ngữ tiếng Việt cho AION2 Global (Steam / PURPLE), đồng bộ với bản game ngày **18/11**, gồm 153.032 mục văn bản.
+Gói ngôn ngữ tiếng Việt cho AION2 Global (Steam / PURPLE), đồng bộ với bản game ngày **25/11**, gồm 153.237 mục văn bản.
 
-Đồng bộ 24 mục mới và rà soát 186 mục thay đổi trong bản cập nhật ngày 18/11.
+Đồng bộ 205 mục mới và rà soát 97 mục thay đổi trong bản cập nhật ngày 25/11.
 
 ## Cách sử dụng
 
