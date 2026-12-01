@@ -306,101 +306,115 @@ static class Patch
         return true;
     }
 
+    static readonly string[] LocresPaths = {
+        @"Engine\Content\Localization\Engine\Platforms\Windows\en\Engine.locres",
+        @"Engine\Content\Localization\Engine\Platforms\Windows\en-US\Engine.locres"
+    };
+    static readonly string[] LegacyPaths = { PakPath, @"Aion2\Content\Paks\pakchunk999999-Windows_0_P.pak" };
+    static readonly Lazy<byte[]> Locres = new Lazy<byte[]>(delegate {
+        using (var resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("vie.locres"))
+        {
+            if (resource == null) throw new InvalidDataException("Thiếu dữ liệu LOCRES nhúng.");
+            using (var output = new MemoryStream()) { resource.CopyTo(output); return output.ToArray(); }
+        }
+    });
+    static bool HasOriginals(string game)
+    {
+        foreach (var ext in PakExts)
+        {
+            var path = Path.Combine(game, EnPakDir, EnPakName + ext);
+            if (!File.Exists(path) || new FileInfo(path).Length == 0) return false;
+        }
+        return true;
+    }
     public static State GetState(string game)
     {
         if (!IsGameDir(game)) return State.NoGame;
-        var pak = Path.Combine(game, PakPath);
-        if (!File.Exists(pak)) return State.NotInstalled;
-        // Game đã khôi phục pak ngôn ngữ → game đọc lại tiếng Anh, bản dịch tiếng Việt không còn hiệu lực.
-        if (!PakNeutralized(game)) return State.NeedsReinstall;
-        var hash = Md5File(pak);
-        if (hash == Md5(PackData())) return State.Installed;
-        var font = InstalledFont(pak);
-        return font != null && hash == Md5(PakBuilder.Build(font)) ? State.Installed : State.OtherPatch;
+        int present = 0, current = 0;
+        foreach (var rel in LocresPaths)
+        {
+            var path = Path.Combine(game, rel);
+            if (!File.Exists(path)) continue;
+            present++;
+            if (Md5File(path) == Md5(Locres.Value)) current++;
+            else return State.OtherPatch;
+        }
+        foreach (var rel in LegacyPaths)
+            if (File.Exists(Path.Combine(game, rel))) return State.NeedsReinstall;
+        if (!HasOriginals(game)) return State.NeedsReinstall;
+        if (present == 0) return State.NotInstalled;
+        return current == LocresPaths.Length ? State.Installed : State.NeedsReinstall;
+    }
+    // Ghi hai LOCRES qua file tạm; hoàn tác nếu lần ghi tiếp theo thất bại.
+    static void WriteLocres(string game, bool install)
+    {
+        var paths = new List<string>();
+        foreach (var rel in LocresPaths) paths.Add(Path.Combine(game, rel));
+        var before = new List<byte[]>();
+        foreach (var path in paths) before.Add(File.Exists(path) ? File.ReadAllBytes(path) : null);
+        int changed = 0;
+        try
+        {
+            for (int i = 0; i < paths.Count; i++)
+            {
+                var path = paths[i];
+                if (!install) { if (File.Exists(path)) File.Delete(path); changed++; continue; }
+                var data = Locres.Value;
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                var stage = path + ".stage-" + Guid.NewGuid().ToString("N");
+                try
+                {
+                    File.WriteAllBytes(stage, data);
+                    if (Md5File(stage) != Md5(data)) throw new IOException("Kiểm tra LOCRES vừa ghi thất bại.");
+                    if (File.Exists(path)) File.Replace(stage, path, null); else File.Move(stage, path);
+                    changed++;
+                }
+                finally { if (File.Exists(stage)) File.Delete(stage); }
+            }
+        }
+        catch
+        {
+            for (int i = changed - 1; i >= 0; i--)
+                if (before[i] == null) File.Delete(paths[i]); else File.WriteAllBytes(paths[i], before[i]);
+            throw;
+        }
+    }
+    // Giữ backup PAK dịch cũ, không sửa hoặc thay thế file ngôn ngữ gốc.
+    static void RemoveLegacyPaks(string game)
+    {
+        foreach (var rel in LegacyPaths)
+        {
+            var path = Path.Combine(game, rel);
+            if (!File.Exists(path)) continue;
+            var backup = Path.Combine(game, BackupDir, Path.GetFileName(path) + "." + Md5File(path));
+            Directory.CreateDirectory(Path.GetDirectoryName(backup));
+            if (!File.Exists(backup)) File.Copy(path, backup);
+            if (Md5File(backup) != Md5File(path)) throw new IOException("Backup PAK cũ không khớp.");
+            File.Delete(path);
+        }
     }
 
     public static void Install(string game, bool withFont, Action<int, string> progress)
     {
-        byte[] font = null;
-        if (withFont)
-        {
-            font = File.ReadAllBytes(LocalFont() ?? DownloadFont(progress));
-            if (Md5(font) != FontMd5) throw new IOException("File font không khớp với phiên bản này.");
-        }
-        var data = font == null ? PackData() : PakBuilder.Build(font);
-        var pak = Path.Combine(game, PakPath);
-        var staged = pak + ".stage-" + Guid.NewGuid().ToString("N");
-        Directory.CreateDirectory(Path.GetDirectoryName(pak));
-        try
-        {
-            // Finish and verify the generated package before modifying original files.
-            File.WriteAllBytes(staged, data);
-            if (Md5File(staged) != Md5(data))
-                throw new IOException("File PAK vừa tạo không khớp dữ liệu gói ngôn ngữ.");
-            InstallPrepared(game, staged, pak, progress);
-        }
-        finally
-        {
-            if (File.Exists(staged)) File.Delete(staged);
-        }
-    }
-
-    static void InstallPrepared(string game, string staged, string pak, Action<int, string> progress)
-    {
-        progress(0, "Đang backup file ngôn ngữ gốc…");
-        var enDir = Path.Combine(game, EnPakDir);
-        var backup = Path.Combine(game, BackupDir);
-        Directory.CreateDirectory(enDir);
-        foreach (var ext in PakExts)
-        {
-            var src = Path.Combine(enDir, EnPakName + ext);
-            if (!File.Exists(src)) continue;
-            // pak 0 byte là file giữ chỗ do bản patch trước tạo ra, không phải file gốc.
-            if (ext == ".pak" && new FileInfo(src).Length == 0) continue;
-            Directory.CreateDirectory(backup);
-            File.Copy(src, Path.Combine(backup, EnPakName + ext), true);
-            File.Delete(src);
-        }
-        File.WriteAllBytes(Path.Combine(enDir, EnPakName + ".pak"), new byte[0]);
-
+        // Tạm thời chỉ cài LOCRES; giữ API và mã font cũ để dùng lại khi có cơ chế nạp phù hợp.
+        if (GameRunning()) throw new IOException("Hãy đóng game trước khi cài bản dịch.");
+        if (!HasOriginals(game))
+            throw new IOException("Thiếu file ngôn ngữ gốc. Hãy phục hồi hoặc xác minh file game bằng Steam/PURPLE trước khi cài.");
         progress(0, "Đang cài bản dịch tiếng Việt…");
-        if (File.Exists(pak)) File.Replace(staged, pak, null);
-        else File.Move(staged, pak);
-
+        RemoveLegacyPaks(game);
+        WriteLocres(game, true);
     }
 
-    // Trả về true nếu đã khôi phục tiếng Anh; false nếu không còn pak gốc và cần xác minh file bằng Steam/PURPLE.
+    // Không chép backup cũ đè lên file gốc của game đã cập nhật.
     public static bool Uninstall(string game)
     {
-        var pak = Path.Combine(game, PakPath);
-        if (File.Exists(pak)) File.Delete(pak);
-
-        var enDir = Path.Combine(game, EnPakDir);
-        var backup = Path.Combine(game, BackupDir);
-        var placeholder = Path.Combine(enDir, EnPakName + ".pak");
-        bool hasBackup = File.Exists(Path.Combine(backup, EnPakName + ".pak"));
-
-        if (hasBackup)
-        {
-            if (File.Exists(placeholder) && new FileInfo(placeholder).Length == 0) File.Delete(placeholder);
-            foreach (var ext in PakExts)
-            {
-                var src = Path.Combine(backup, EnPakName + ext);
-                if (!File.Exists(src)) continue;
-                File.Copy(src, Path.Combine(enDir, EnPakName + ext), true);
-            }
-            return true;
-        }
-
-        // Không có backup: nếu pak gốc vẫn còn (ví dụ đã được game cập nhật khôi phục), chỉ cần xóa pak bổ sung để trở lại tiếng Anh.
-        if (PakNeutralized(game))
-        {
-            // Chỉ còn file giữ chỗ 0 byte của công cụ; sau khi xóa, người dùng cần tự xác minh file game.
-            if (File.Exists(placeholder) && new FileInfo(placeholder).Length == 0) File.Delete(placeholder);
-            return false;
-        }
+        if (GameRunning()) throw new IOException("Hãy đóng game trước khi phục hồi.");
+        if (!HasOriginals(game)) return false;
+        RemoveLegacyPaks(game);
+        WriteLocres(game, false);
         return true;
     }
+
 }
 
 public class MainForm : Form
@@ -441,6 +455,7 @@ public class MainForm : Form
         fontCheck.Text = "Cài kèm font tiếng Việt (khuyên dùng, lần đầu tải khoảng 334 KB)";
         fontCheck.Checked = true;
         fontCheck.SetBounds(18, 150, 444, 22);
+        fontCheck.Visible = false; // Tạm ẩn; giữ nguyên bố cục để bật lại sau.
         installButton.Text = "Cài Đặt";
         installButton.SetBounds(18, 182, 218, 32);
         uninstallButton.Text = "Khôi Phục Tiếng Anh";
@@ -564,7 +579,7 @@ public class MainForm : Form
                 stateLabel.ForeColor = Color.SeaGreen;
                 break;
             case Patch.State.NeedsReinstall:
-                stateLabel.Text = "Trạng thái: Game đã khôi phục file gốc. Hãy cài lại.";
+                stateLabel.Text = "Trạng thái: Cần cài lại hoặc phục hồi file ngôn ngữ gốc.";
                 stateLabel.ForeColor = Color.Firebrick;
                 break;
             case Patch.State.OtherPatch:
@@ -684,7 +699,7 @@ public class MainForm : Form
         {
             e.Result = Patch.Uninstall(game)
                 ? "Đã khôi phục tiếng Anh."
-                : "Đã gỡ gói ngôn ngữ nhưng không tìm thấy bản sao lưu file tiếng Anh gốc.\nHãy dùng “Xác minh tính toàn vẹn của file game” cho AION2 trong Steam để khôi phục tiếng Anh.";
+                : "Thiếu file ngôn ngữ gốc; chưa thay đổi bản dịch đang cài.\nHãy dùng “Xác minh tính toàn vẹn của file game” cho AION2 trong Steam để khôi phục tiếng Anh.";
         }
     }
 

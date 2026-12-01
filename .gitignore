@@ -23,3 +23,6 @@ langpack/*.pak
 *.stage-*
 release-body.md
 AION2_VIE.exe.sha256
+
+# Python local, không đưa môi trường chạy vào Git.
+tools/runtime/

@@ -6,7 +6,7 @@
 
 Gói ngôn ngữ tiếng Việt dành cho **AION2 (Tháp Vĩnh Hằng 2) Global (Steam / PURPLE)**, kèm một công cụ cài đặt gọn nhẹ chỉ với một lần bấm.
 
-- Một file exe, khoảng 4 MB, không cần cài đặt, gói ngôn ngữ đã được nhúng sẵn
+- Một file exe, không cần cài đặt, gói ngôn ngữ đã được nhúng sẵn
 - Tự động tìm đường dẫn cài game bản Steam và PURPLE
 - Một lần bấm để cài đặt, một lần bấm để khôi phục tiếng Anh
 - Tự động kiểm tra phiên bản mới trên GitHub Release khi khởi động, một lần bấm để tải, xác minh, thay thế và khởi động lại
@@ -27,14 +27,10 @@ Vào [**Releases**](https://github.com/yuezhang128/Steam-AION2-Vietnamese/releas
 
 Khi khởi động, công cụ cũng kiểm tra GitHub Release xem có phiên bản mới không (so sánh với phiên bản file `AION2_VIE.exe`). Nếu có, công cụ sẽ hỏi bạn có muốn cập nhật không: xác nhận rồi công cụ sẽ tự tải xuống, xác minh bằng SHA-256 đi kèm Release, thay thế chính nó và khởi động lại; sau đó vẫn bấm “Cài Đặt” như bình thường. Nếu không muốn kiểm tra, khởi động với `/noupdate` hoặc đặt biến môi trường `AION2_VIE_NO_UPDATE=1`.
 
-### Về font tiếng Việt
-
-Khi tích chọn “Cài kèm font tiếng Việt”, công cụ sẽ cài font đã tùy chỉnh bổ sung thêm ký tự tiếng Việt, giúp tiếng Việt trong game hiển thị đầy đủ hơn. Font khoảng 334 KB, không được đóng gói trong exe; lần đầu cài sẽ tải từ repository này. Bạn cũng có thể tự tải [`langpack/Aion2Atreia_EN_Bold.ufont`](langpack/Aion2Atreia_EN_Bold.ufont) rồi đặt cạnh exe, công cụ sẽ ưu tiên file có sẵn.
-
 ## Lưu ý
 
-- **Cần cài lại sau khi game cập nhật**: bản cập nhật Steam sẽ ghi đè pak ngôn ngữ trở lại tiếng Anh, chỉ cần mở lại công cụ và bấm “Cài Đặt”. Khi phát hiện pak đã được khôi phục, trạng thái sẽ hiển thị “Trạng thái: Game đã khôi phục file gốc. Hãy cài lại.”. Văn bản mới được thêm vào game phải chờ gói ngôn ngữ cập nhật mới có tiếng Việt.
-- **Khôi phục tiếng Anh**: khi cài, công cụ sẽ backup file ngôn ngữ tiếng Anh gốc vào `_AION2_VIE_Backup` trong thư mục game, rồi chép trở lại khi bấm “Khôi Phục Tiếng Anh”. Nếu trước đó đã dùng công cụ dịch khác và file gốc không còn, công cụ không thể khôi phục; hãy dùng “Verify integrity of game files” cho AION2 trong Steam. Ngược lại, nếu bản cập nhật game đã khôi phục pak gốc thì không cần bản backup, công cụ sẽ dùng các file gốc hiện có.
+- **Sau khi game cập nhật**: cập nhật gói ngôn ngữ để các văn bản mới hoặc thay đổi được dịch đúng.
+- **Khôi phục tiếng Anh**: công cụ gỡ hai file LOCRES đã cài, giữ nguyên file game gốc và backup. Nếu trước đó dùng bản PAK cũ và file gốc còn thiếu, hãy phục hồi hoặc xác minh file game bằng Steam/PURPLE trước. Công cụ không chép backup cũ đè lên file game đã cập nhật.
 - **Cảnh báo antivirus**: exe chưa có chữ ký số, một số antivirus có thể nhận diện nhầm, SmartScreen cũng có thể chặn lần chạy đầu (bấm “More info → Run anyway”); xem nguyên nhân, cách xác minh và nơi báo lỗi tại [Nhận diện nhầm của antivirus](#nhận-diện-nhầm-của-antivirus). Toàn bộ mã nguồn nằm trong repository này, exe trong Release được GitHub Actions build từ mã nguồn.
 - **Không có quyền ghi**: nếu game được cài trong thư mục như `Program Files`, hãy chạy công cụ với quyền quản trị.
 - **Tự chịu trách nhiệm khi sử dụng**: đây là gói ngôn ngữ không chính thức do người chơi tạo, thay file ngôn ngữ của game và không liên quan tới NCSOFT.
@@ -49,17 +45,16 @@ Nếu phát hiện lỗi chữ hoặc nội dung chưa dịch, hãy báo tại [
 
 ## Nhận diện nhầm của antivirus
 
-Một số antivirus có thể nhận diện nhầm công cụ này (thường gặp nhất là Microsoft Defender báo `Trojan:Win32/Wacatac.B!ml`, ngoài ra Avast / AVG / Bitdefender cũng đôi khi gặp). Nguyên nhân là ba đặc điểm kết hợp với nhau khiến công cụ trông giống phần mềm độc hại, nhưng mỗi đặc điểm đều là chức năng cần thiết của công cụ:
+Một số antivirus có thể nhận diện nhầm công cụ này (thường gặp nhất là Microsoft Defender báo `Trojan:Win32/Wacatac.B!ml`, ngoài ra Avast / AVG / Bitdefender cũng đôi khi gặp). Nguyên nhân là hai đặc điểm kết hợp với nhau khiến công cụ trông giống phần mềm độc hại, nhưng mỗi đặc điểm đều là chức năng cần thiết của công cụ:
 
 - **File thực thi mới chưa ký số**: không có chữ ký số, cũng chưa có uy tín tải xuống, nên mô hình học máy sẽ đánh giá nguy cơ cao.
-- **Dữ liệu nhúng có entropy cao**: gói ngôn ngữ là file văn bản game đã mã hóa (AES), entropy gần 8, trông giống một payload độc hại đã được đóng gói.
-- **Ghi lại file trong thư mục game**: khi cài, công cụ backup và thay pak ngôn ngữ trong `Aion2\Content\Paks\L10N\Text\en-US\`, hành vi giống các bản “crack game / patch ngôn ngữ”.
+- **Ghi lại file trong thư mục game**: khi cài, công cụ ghi file LOCRES trong `Engine\Content\Localization\Engine\Platforms\Windows\`, hành vi giống các bản “crack game / patch ngôn ngữ”.
 
 ### Bạn có thể tự kiểm tra
 
 - Trang Release có kèm `AION2_VIE.exe.sha256`, sau khi tải hãy dùng `certutil -hashfile AION2_VIE.exe SHA256` để đối chiếu.
 - Toàn bộ mã nguồn (`AION2_VIE.cs`, `build.bat`, `.github/workflows/release.yml`) nằm trong repository này, exe của Release được GitHub Actions build từ mã nguồn; bạn cũng có thể tự chạy `build.bat` để biên dịch.
-- Công cụ không ghi Registry. Các yêu cầu mạng phục vụ kiểm tra và tải bản cập nhật từ GitHub Release (có thể tắt kiểm tra khi mở bằng `/noupdate` hoặc `AION2_VIE_NO_UPDATE=1`), cùng việc tải font khi được chọn.
+- Công cụ không ghi Registry. Các yêu cầu mạng phục vụ kiểm tra và tải bản cập nhật từ GitHub Release (có thể tắt kiểm tra khi mở bằng `/noupdate` hoặc `AION2_VIE_NO_UPDATE=1`).
 
 ### SmartScreen chặn (exe chưa ký số có thể gặp)
 
@@ -81,16 +76,12 @@ Khi thấy “**Microsoft Defender SmartScreen đã ngăn một ứng dụng ch�
 
 ## Nguyên lý hoạt động
 
-Toàn bộ văn bản của game nằm trong bảng “key → văn bản” `L10NString.dat`. Bản Global không có ngôn ngữ tiếng Việt, nên gói ngôn ngữ thay file văn bản của **ngôn ngữ tiếng Anh (en-US)**; game tưởng đang hiển thị tiếng Anh, nhưng thực tế đọc được tiếng Việt.
+Bản dịch dùng ngôn ngữ **English (en-US)** trong game. Khi cài, công cụ đọc dữ liệu LOCRES nhúng và ghi hai file:
 
-Khi cài đặt, công cụ thực hiện hai việc:
+- `Engine\Content\Localization\Engine\Platforms\Windows\en\Engine.locres`
+- `Engine\Content\Localization\Engine\Platforms\Windows\en-US\Engine.locres`
 
-| Thao tác | File |
-|---|---|
-| Backup pak ngôn ngữ tiếng Anh gốc rồi thay bằng file rỗng để game đọc gói tiếng Việt | `Aion2\Content\Paks\L10N\Text\en-US\pakchunk502000-Windows_0_P.*` |
-| Tạo và ghi pak chứa bản dịch tiếng Việt, kèm font nếu được chọn | `Aion2\Content\Paks\vietnamese.pak` |
-
-Việc xác định trạng thái chỉ dựa trên **file thực tế** trong thư mục game: MD5 của `vietnamese.pak` có khớp gói tạo từ bản dịch và font được chọn hay không, **đồng thời** pak/IoStore ngôn ngữ en-US đã được thay bằng file giữ chỗ 0 byte (hoặc bị xóa) hay chưa. Thư mục backup `_AION2_VIE_Backup` chỉ dùng để khôi phục tiếng Anh, không tham gia xác định “đã cài hay chưa” — vì game cập nhật sẽ khôi phục pak, nhưng thư mục backup vẫn còn, dùng nó để xác định sẽ báo nhầm “đã cài”.
+PAK/SIG/UCAS/UTOC gốc được giữ nguyên. Trạng thái cài đặt được kiểm tra theo nội dung LOCRES thực tế. Khi phục hồi, công cụ gỡ LOCRES do mình quản lý và giữ backup.
 
 ### Định dạng và mã hóa/giải mã `L10NString.dat`
 
@@ -155,7 +146,13 @@ def encrypt(raw, locale="en-US", prefix=None):
     return struct.pack("<I", 2) + header + AES.new(KEYS[seed], AES.MODE_ECB).encrypt(body)
 ```
 
-Sau khi sửa gói ngôn ngữ, nhớ chạy lại `build.bat` để nhúng `L10NString.dat` mới vào exe.
+Sau khi sửa DAT, xuất lại dữ liệu LOCRES rồi chạy `build.bat`:
+
+```bat
+python tools\langpack\export_locres.py tools\langpack\official-en-US.dat langpack\L10NString.dat langpack\Engine.locres
+```
+
+DAT gốc phải cùng phiên bản nguồn với bản dịch; checksum nguồn trong LOCRES được tính từ DAT gốc.
 
 ## Build từ mã nguồn
 
@@ -165,19 +162,19 @@ Không cần cài bất kỳ công cụ phát triển nào, sử dụng trình b
 build.bat
 ```
 
-Lệnh sẽ tạo `AION2_VIE.exe` trong cùng thư mục và nhúng `langpack\L10NString.dat` vào đó. Sau khi cập nhật gói ngôn ngữ, chỉ cần chạy lại một lần.
+Lệnh sẽ tạo `AION2_VIE.exe` trong cùng thư mục và nhúng `langpack\Engine.locres` vào đó; DAT giữ trong mã nguồn, không nhúng vào EXE. Sau khi cập nhật gói ngôn ngữ, chỉ cần chạy lại một lần.
 
 | File | Mô tả |
 |---|---|
 | `AION2_VIE.cs` | Mã nguồn công cụ cài đặt (C# / WinForms) |
 | `build.bat` | Script build |
 | `langpack/L10NString.dat` | Gói ngôn ngữ tiếng Việt |
-| `langpack/Aion2Atreia_EN_Bold.ufont` | Font tiếng Việt (Atreia đã tùy chỉnh) |
+| `langpack/Engine.locres` | Dữ liệu LOCRES được nhúng vào EXE và dùng khi cài đặt |
 
 Công cụ cũng hỗ trợ dòng lệnh:
 
 ```bat
-AION2_VIE.exe /install "D:\SteamLibrary\steamapps\common\AION2" [/nofont]
+AION2_VIE.exe /install "D:\SteamLibrary\steamapps\common\AION2"
 AION2_VIE.exe /uninstall "D:\SteamLibrary\steamapps\common\AION2"
 AION2_VIE.exe /scan
 AION2_VIE.exe /checkupdate
