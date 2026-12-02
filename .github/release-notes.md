@@ -2,8 +2,6 @@ Gói ngôn ngữ tiếng Việt cho AION2 Global (Steam / PURPLE), đồng bộ 
 
 Đồng bộ 205 mục mới và rà soát 97 mục thay đổi trong bản cập nhật ngày 25/11.
 
-Cập nhật v1.0.3: sửa lỗi hiển thị dấu ??? bằng cơ chế LOCRES; tạm ẩn tùy chọn cài font. Nếu đang dùng v1.0.3 cũ, hãy tải lại EXE bên dưới.
-
 ## Cách sử dụng
 
 1. Đóng game.

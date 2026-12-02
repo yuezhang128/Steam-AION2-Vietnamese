@@ -31,19 +31,16 @@ import io
 import json
 import os
 import struct
-import sys
-from pathlib import Path
 from typing import Dict, Iterable, List, Tuple
 
 import blake3
 import lz4.block
 from Crypto.Cipher import AES
 
-# Verified container profiles; table format and upstream API remain unchanged.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "_lib"))
-from a2tools.codec import container_header, container_profile
-from a2tools.container_profiles import prefix_size, encode_l10n
-from a2tools.common import AppError
+# DAT compatibility helpers live alongside the upstream scripts.
+from container_profiles import (
+    AppError, container_header, container_profile, prefix_size, encode_l10n,
+)
 
 HEADER_SIZE = 20
 PREFIX_SIZE = 0x20  # 本體開頭 32 bytes：舊版係零，新版係隨機 metadata
